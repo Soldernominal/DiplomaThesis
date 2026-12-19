@@ -1,0 +1,9 @@
+Ground-truth transform used to create target from source
+angle_deg: -105.82857143
+translation_x: 1.50000000
+translation_y: 0.80000000
+rotation_matrix:
+-0.2727600381 0.9620820971
+-0.9620820971 -0.2727600381
+translation_vector:
+1.5000000000 0.8000000000

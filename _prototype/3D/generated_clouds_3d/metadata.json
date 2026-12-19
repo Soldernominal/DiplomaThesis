@@ -1,0 +1,18 @@
+{
+  "description": "Synthetic asymmetric 3D scene; target is a rigidly transformed copy of source.",
+  "number_of_points_source": 5000,
+  "number_of_points_target": 5000,
+  "rotation_degrees_xyz": [
+    7,
+    -11,
+    24
+  ],
+  "translation_xyz": [
+    0.65,
+    -0.35,
+    0.28
+  ],
+  "measurement_noise": false,
+  "partial_overlap": false,
+  "transform_direction": "source_to_target"
+}

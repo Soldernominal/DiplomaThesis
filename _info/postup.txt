@@ -1,0 +1,42 @@
+1) Created normal 2D points generator.
+2) Did the same for 3D. It generated generated_clouds_3d file with some unknown to me extension and we are interested in
+   source.ply and target.ply, which have cloud pts of source and target.
+3) Changed from matplotlib to open3d, due to optimization issues.
+4) Made directory structure and info folders.
+5) Drafted the plan to use software point cloud alg. realizations:
+
+Alg			|	Realization	|	Priority
+------------------------+-----------------------+------------------
+ICP Point-to-Point	|	Open3D		|	High
+ICP Point-to-Plane	|	Open3D		|	High
+Generalized ICP	 	|	Open3D		|	High
+NDT			|	other rlz-on	|	Low
+
+
+6) Created temporary compare_icp.py with Point-to-Point, Point-to-Plane and Generalized ICP realizations.
+We are interested in (and we pass to the output): 
+- T matrix;
+- Translation Error;
+- Rotation Error;
+- Fitness;
+- Inlier RMSE;
+- Execution Time.
+
+i) (open3d version that has all 3 and is currently used: Open3D 0.19.0)
+
+7) I chose the following criteria to compare the results of different algorithms:
+    - Bar chart (rectangles): measures the alg. speed, translation Error and rotation Error.
+    - Line chart (linear graph): error vs overlap dependency
+    - Scatter plot (separate points): time of executions vs transformation/translation error
+    - Box plot (stability of different seeds):
+                for 10-30 different seeds. Every alg. gives cca 30 values of translation error. Box plot shows median,
+                scattering level of the results, range of the quartiles (3), outliers.
+
+8) Extended compare_icp.py to save results into the results/results.csv
+9) Implemented experimental visualization in compare_icp.py, which takes data from results.csv and makes a data plot from it
+    1. Execution Time — comparing time of execution.
+    2. Translation Error — translation error.
+    3. Rotation Error — rotation error.
+    4. Inlier RMSE — RMS error of inliers
+    Results are saved to results/plots
+10)

@@ -1,0 +1,24 @@
+diploma_project/
+│
+├── generator/					(prototype of point cloud generator in 3D for source and target)
+│   └── point_cloud_generator_3d.py
+│
+├── registration/				(python realization of different ICP registration algorithms)
+│   ├── icp_point_to_point.py
+│   ├── icp_point_to_plane.py
+│   ├── generalized_icp.py
+│   └── ndt.py
+│
+├── evaluation/					(Evaluation and comparison of algorithm performance)
+│   ├── metrics.py
+│   └── compare_algorithms.py
+│
+├── visualization/				(3D visualization of point clouds and registration results)
+│   └── visualize_clouds.py
+│
+├── datasets/					(Storage of generated and experimental datasets)
+│   └── generated_clouds_3d/
+│
+└── results/					(Storage of evaluation results, tables and graphs)
+    ├── results.csv
+    └── plots/

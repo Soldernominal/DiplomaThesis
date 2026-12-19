@@ -1,0 +1,6 @@
+@"
+numpy
+open3d
+matplotlib
+pandas
+"@ | Set-Content -Encoding utf8 requirements.txt
