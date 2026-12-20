@@ -1,4 +1,4 @@
-diploma_project/
+DiplomaThesis/
 │
 ├── generator/					(prototype of point cloud generator in 3D for source and target)
 │   └── point_cloud_generator_3d.py
@@ -11,7 +11,9 @@ diploma_project/
 │
 ├── evaluation/					(Evaluation and comparison of algorithm performance)
 │   ├── metrics.py
-│   └── compare_algorithms.py
+│   ├── experiment_runner.py
+│   ├── compare_algorithms.py
+│   └── plot_results.py
 │
 ├── visualization/				(3D visualization of point clouds and registration results)
 │   └── visualize_clouds.py
