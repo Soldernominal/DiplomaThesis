@@ -62,3 +62,17 @@ i) (open3d version that has all 3 and is currently used: Open3D 0.19.0)
        - Min / Max
     f) Visualization:
         Box plot for time of executions and reg errors.
+
+13) Expanded plot_results.py with linear graph visualization
+    (execution_time_per_run.png and cumulative_mean_execution_time.png)
+14) The initial benchmark showed that ICP Point-to-Plane achieved the lowest execution time
+ (approximately 35 ms), compared to ICP Point-to-Point (73 ms) and Generalized ICP (62 ms).
+  All three algs achieved nearly identical registration accuracy on the ideal synthetic dataset,
+   with a fitness score of 1.0 and negligible translation and rotation errors. From a practical perspective,
+    ICP Point-to-Plane appears to be the most efficient option for applications requiring frequent point
+     cloud registration, such as robotic mapping and LiDAR-based localization. However, these results
+      were obtained under ideal conditions with full overlap and no measurement noise.
+       !) Further experiments involving noise, outliers, partial overlap,
+        and different initial transformations are necessary to determine which alg performs
+         best in realistic scenarios.
+         TODO: Get better generator ver from colleague or create with NN

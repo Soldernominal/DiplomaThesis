@@ -1,48 +1,33 @@
 
-from pathlib import Path
-
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
 
+# Project paths
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-# --------------------------------------------------
-# PATHS AND SETTINGS
-# --------------------------------------------------
+RESULTS_PATH = PROJECT_ROOT / "results" / "benchmark_results.csv"
+PLOTS_DIR = PROJECT_ROOT / "results" / "plots"
 
-PROJECT_DIR = Path(__file__).resolve().parents[1]
+EXPERIMENT_NAME = "benchmark_ideal_001"
 
-CSV_PATH = PROJECT_DIR / "results" / "results.csv"
-PLOTS_DIR = PROJECT_DIR / "results" / "plots"
+ALGORITHMS = [
+    "ICP Point-to-Point",
+    "ICP Point-to-Plane",
+    "Generalized ICP",
+]
 
-# Select which experiment to visualize.
-EXPERIMENT_NAME = "baseline_001"
+METRICS = [
+    "execution_time",
+    "translation_error",
+    "rotation_error",
+    "inlier_rmse",
+]
 
-
-# --------------------------------------------------
-# LOAD DATA
-# --------------------------------------------------
 
 def load_results():
-    if not CSV_PATH.exists():
-        raise FileNotFoundError(f"Results file not found: {CSV_PATH}")
+    df = pd.read_csv(RESULTS_PATH)
 
-    df = pd.read_csv(CSV_PATH)
-
-    required_columns = [
-        "experiment",
-        "algorithm",
-        "translation_error",
-        "rotation_error",
-        "inlier_rmse",
-        "execution_time",
-    ]
-
-    missing = [col for col in required_columns if col not in df.columns]
-
-    if missing:
-        raise ValueError(f"Missing columns in CSV: {missing}")
-
-    # Select the requested experiment.
     df = df[df["experiment"] == EXPERIMENT_NAME].copy()
 
     if df.empty:
@@ -50,115 +35,109 @@ def load_results():
             f"No results found for experiment: {EXPERIMENT_NAME}"
         )
 
-    # Convert metric columns to numeric values.
-    metric_columns = [
-        "translation_error",
-        "rotation_error",
-        "inlier_rmse",
-        "execution_time",
-    ]
-
-    for column in metric_columns:
-        df[column] = pd.to_numeric(df[column], errors="coerce")
-
-    df = df.dropna(subset=metric_columns)
-
-    if df.empty:
-        raise ValueError("No valid numerical results found.")
+    print(df.groupby(["experiment", "algorithm"]).size())
 
     return df
 
 
-# --------------------------------------------------
-# PLOT GENERATION
-# --------------------------------------------------
+def plot_boxplots(df):
+    for metric in METRICS:
+        data = [
+            df[df["algorithm"] == algorithm][metric].dropna()
+            for algorithm in ALGORITHMS
+        ]
 
-def create_bar_plot(data, column, title, ylabel, filename):
-    # Average results if an algorithm was executed multiple times.
-    grouped = data.groupby("algorithm", sort=False)[column].mean()
+        plt.figure(figsize=(9, 5))
+        plt.boxplot(data, tick_labels=ALGORITHMS, showmeans=True)
 
-    algorithms = grouped.index.tolist()
-    values = grouped.values
+        plt.title(f"{metric.replace('_', ' ').title()} Distribution")
+        plt.ylabel(metric.replace("_", " ").title())
+        plt.xticks(rotation=10)
+        plt.grid(axis="y", alpha=0.3)
+        plt.tight_layout()
 
-    fig, ax = plt.subplots(figsize=(10, 6))
+        plt.savefig(PLOTS_DIR / f"{metric}_boxplot.png", dpi=300)
+        plt.close()
 
-    bars = ax.bar(algorithms, values)
 
-    ax.set_title(title, fontsize=14)
-    ax.set_ylabel(ylabel)
-    ax.set_xlabel("Algorithm")
+def plot_execution_time_per_run(df):
+    plt.figure(figsize=(10, 5))
 
-    ax.grid(axis="y", linestyle="--", alpha=0.5)
-    ax.set_axisbelow(True)
+    for algorithm in ALGORITHMS:
+        algorithm_data = df[df["algorithm"] == algorithm]
 
-    # Display numerical values above the bars.
-    for bar, value in zip(bars, values):
-        ax.annotate(
-            f"{value:.3e}",
-            xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
-            xytext=(0, 5),
-            textcoords="offset points",
-            ha="center",
-            va="bottom",
-            fontsize=9,
+        # Each algorithm has its own sequence of runs
+        run_numbers = range(1, len(algorithm_data) + 1)
+
+        plt.plot(
+            run_numbers,
+            algorithm_data["execution_time"].values,
+            marker="o",
+            label=algorithm
         )
 
-    plt.xticks(rotation=10, ha="right")
+    plt.title("Execution Time per Run")
+    plt.xlabel("Run Number")
+    plt.ylabel("Execution Time (seconds)")
+    plt.xticks(range(1, 21))
+    plt.grid(alpha=0.3)
+    plt.legend()
     plt.tight_layout()
 
-    output_path = PLOTS_DIR / filename
-    plt.savefig(output_path, dpi=300, bbox_inches="tight")
-    plt.close(fig)
+    plt.savefig(
+        PLOTS_DIR / "execution_time_per_run.png",
+        dpi=300
+    )
+    plt.close()
 
-    print(f"Saved: {output_path}")
 
+def plot_cumulative_mean(df):
+    plt.figure(figsize=(10, 5))
 
-# --------------------------------------------------
-# MAIN
-# --------------------------------------------------
+    for algorithm in ALGORITHMS:
+        algorithm_data = df[df["algorithm"] == algorithm]
+
+        cumulative_mean = (
+            algorithm_data["execution_time"]
+            .expanding()
+            .mean()
+        )
+
+        run_numbers = range(1, len(algorithm_data) + 1)
+
+        plt.plot(
+            run_numbers,
+            cumulative_mean.values,
+            marker="o",
+            label=algorithm
+        )
+
+    plt.title("Cumulative Mean Execution Time")
+    plt.xlabel("Number of Runs")
+    plt.ylabel("Cumulative Mean (seconds)")
+    plt.xticks(range(1, 21))
+    plt.grid(alpha=0.3)
+    plt.legend()
+    plt.tight_layout()
+
+    plt.savefig(
+        PLOTS_DIR / "cumulative_mean_execution_time.png",
+        dpi=300
+    )
+    plt.close()
+
 
 def main():
     PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
     df = load_results()
 
-    print("\n========== GENERATING PLOTS ==========\n")
-    print(f"Experiment: {EXPERIMENT_NAME}")
-    print(f"Number of measurements: {len(df)}")
+    plot_boxplots(df)
+    plot_execution_time_per_run(df)
+    plot_cumulative_mean(df)
 
-    create_bar_plot(
-        df,
-        column="execution_time",
-        title="Execution Time Comparison",
-        ylabel="Execution Time (seconds)",
-        filename="execution_time.png",
-    )
-
-    create_bar_plot(
-        df,
-        column="translation_error",
-        title="Translation Error Comparison",
-        ylabel="Translation Error (meters)",
-        filename="translation_error.png",
-    )
-
-    create_bar_plot(
-        df,
-        column="rotation_error",
-        title="Rotation Error Comparison",
-        ylabel="Rotation Error (degrees)",
-        filename="rotation_error.png",
-    )
-
-    create_bar_plot(
-        df,
-        column="inlier_rmse",
-        title="Inlier RMSE Comparison",
-        ylabel="Inlier RMSE (meters)",
-        filename="inlier_rmse.png",
-    )
-
-    print("\nAll plots generated successfully!")
+    print("All plots generated successfully!")
+    print(f"Plots saved to: {PLOTS_DIR}")
 
 
 if __name__ == "__main__":
